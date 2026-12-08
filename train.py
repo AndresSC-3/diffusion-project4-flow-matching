@@ -15,7 +15,7 @@ from torchvision import datasets, transforms
 
 
 def load_config(path):
-    with open(path) as f:
+    with open(path, 'r', encoding='utf-8') as f:
         return yaml.safe_load(f)
 
 
@@ -81,10 +81,31 @@ def compute_fm_loss(model, x_1, y, cond_drop_prob, num_classes):
     B = x_1.shape[0]
     device = x_1.device
 
-    # === Your code here ===
-    raise NotImplementedError("TODO 16: implement Rectified Flow loss")
-    # === End ===
-
+    # 1. 采样 t ~ U[0, 1]
+    t = torch.rand(B, device=device)
+    
+    # 2. 采样 epsilon ~ N(0, I)
+    epsilon = torch.randn_like(x_1)
+    
+    # 3. 构造 x_t = (1-t)*epsilon + t*x_1
+    t_expand = t.view(-1, 1, 1, 1)
+    x_t = (1 - t_expand) * epsilon + t_expand * x_1
+    
+    # 4. Target = x_1 - epsilon
+    target = x_1 - epsilon
+    
+    # 5. Conditional dropout
+    y_null = torch.full_like(y, num_classes)
+    drop_mask = torch.rand(B, device=device) < cond_drop_prob
+    y_in = torch.where(drop_mask, y_null, y)
+    
+    # 6. 模型预测 velocity
+    v_pred = model(x_t, t, y_in)
+    
+    # 7. 计算 MSE Loss
+    loss = F.mse_loss(v_pred, target)
+    
+    return loss
 
 def train(cfg, output_dir):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')

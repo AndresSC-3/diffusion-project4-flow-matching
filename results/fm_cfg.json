@@ -1,0 +1,5 @@
+{
+    "status": "skipped",
+    "reason": "Training and FID evaluation require a GPU. Analysis is theoretical.",
+    "expected_trend": "Optimal CFG is around 7.5, higher values cause oversaturation."
+}

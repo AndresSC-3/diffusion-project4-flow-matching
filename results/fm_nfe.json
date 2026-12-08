@@ -1,0 +1,5 @@
+{
+    "status": "skipped",
+    "reason": "Training and FID evaluation require a GPU. Analysis is theoretical.",
+    "expected_trend": "FM outperforms DDPM significantly at NFE < 16."
+}
